@@ -11,6 +11,7 @@ hooks through its CFG code. Each module's effect is compared against a
 reference computed a different way (modules patched directly, no hooks).
 """
 import copy
+import importlib.util
 import pathlib
 import sys
 import types
@@ -51,7 +52,15 @@ CFG = dict(in_channels=4, model_channels=32, out_channels=4, num_res_blocks=1, c
            transformer_depth_output=[1, 1, 1, 1], transformer_depth_middle=1, context_dim=CTX,
            use_linear_in_transformer=True)
 
-if KIND == "reforge":
+if KIND == "reforge" and importlib.util.find_spec("ldm_patched") is None:
+    # reForge with vendored ComfyUI: ldm_patched.modules.X is comfy.X
+    from comfy.ldm.modules.diffusionmodules.openaimodel import UNetModel
+    from comfy.model_patcher import ModelPatcher
+    from comfy import samplers as rs
+    from modules_forge.forge_sampler import cond_from_a1111_to_patched_ldm
+    import comfy.ops as ops
+    dm = UNetModel(image_size=16, operations=ops.disable_weight_init, **CFG)
+elif KIND == "reforge":
     from ldm_patched.ldm.modules.diffusionmodules.openaimodel import UNetModel
     from ldm_patched.modules.model_patcher import ModelPatcher
     from ldm_patched.modules import samplers as rs

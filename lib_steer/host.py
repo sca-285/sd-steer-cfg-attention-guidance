@@ -1,13 +1,18 @@
 """What differs between Forge, reForge and Forge Classic (Neo), in one place.
 
+reForge comes in two layouts: the older one ships ComfyUI as `ldm_patched`
+(ldm_patched.modules.samplers), the newer one (Gradio 6) vendors it as
+`comfy` (comfy.samplers) and has neither `ldm_patched` nor `backend`.
+calc_cond_batch keeps the same signature in both.
+
 All three keep ComfyUI's patcher interface (model_options with
 sampler_cfg_function / sampler_post_cfg_function / sampler_pre_cfg_function,
 transformer_options["patches_replace"] for attention); they differ in
 where the batch runner lives and in the pre-CFG hook's signature.
 
                     Forge / Neo                       reForge
-  batch runner      backend.sampling.sampling_        ldm_patched.modules.samplers.
-                    function.calc_cond_uncond_batch   calc_cond_batch
+  batch runner      backend.sampling.sampling_        comfy.samplers (or ldm_patched.
+                    function.calc_cond_uncond_batch   modules.samplers).calc_cond_batch
   pre-CFG hook      before the model call:            after the model call:
                     fn(model, cond, uncond, x, t,     fn(args) -> conds_out
                        model_options) -> same tuple
@@ -28,8 +33,28 @@ def _importable(name: str) -> bool:
 
 
 @functools.lru_cache(maxsize=None)
+def _reforge_samplers():
+    """The ComfyUI samplers module of reForge, or None on Forge / Neo.
+
+    Newer reForge (Gradio 6) vendors ComfyUI as `comfy`; older reForge ships
+    it as `ldm_patched`. A `comfy` package only counts when there is no
+    Forge `backend`, so a stray ComfyUI install on sys.path can't fool it.
+    """
+    for module in ("comfy.samplers", "ldm_patched.modules.samplers"):
+        if module.startswith("comfy") and _importable("backend.sampling.sampling_function"):
+            continue
+        try:
+            samplers = __import__(module, fromlist=["calc_cond_batch"])
+        except Exception:
+            continue
+        if hasattr(samplers, "calc_cond_batch"):
+            return samplers
+    return None
+
+
+@functools.lru_cache(maxsize=None)
 def name() -> str:
-    if _importable("ldm_patched.modules.samplers"):
+    if _reforge_samplers() is not None:
         return "reforge"
     if _importable("modules_forge.packages.k_diffusion.sampling"):
         return "neo"
@@ -40,11 +65,14 @@ def is_reforge() -> bool:
     return name() == "reforge"
 
 
+def _calc_cond_batch(*args):
+    return _reforge_samplers().calc_cond_batch(*args)
+
+
 def run_cond(model, cond, x, sigma, model_options):
     """The cond prediction (x0) for `cond` at x, sigma, with these model_options."""
     if is_reforge():
-        from ldm_patched.modules.samplers import calc_cond_batch
-        return calc_cond_batch(model, [cond], x, sigma, model_options)[0]
+        return _calc_cond_batch(model, [cond], x, sigma, model_options)[0]
     from backend.sampling.sampling_function import calc_cond_uncond_batch
     return calc_cond_uncond_batch(model, cond, None, x, sigma, model_options)[0]
 
@@ -128,8 +156,7 @@ def install_pre_cfg(unet, on_step):
                 conds[1] = None
             if previous is not None:
                 return previous({**args, "conds": conds})
-            from ldm_patched.modules.samplers import calc_cond_batch
-            return calc_cond_batch(args["model"], conds, args["input"], args["sigma"], args["model_options"])
+            return _calc_cond_batch(args["model"], conds, args["input"], args["sigma"], args["model_options"])
 
         unet.model_options["sampler_calc_cond_batch_function"] = calc
         return

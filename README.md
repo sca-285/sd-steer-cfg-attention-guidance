@@ -1,6 +1,6 @@
 # SD Steer (CFG Attention Guidance)
 
-Ten guidance methods for **Forge**, **reForge** and **Forge Classic (Neo)**, one tab each. Use one, or tick several and they run together.
+Ten guidance methods for **Forge**, **reForge** (both the older `ldm_patched` build and the newer Gradio 6 build with vendored ComfyUI) and **Forge Classic (Neo)**, one tab each. Use one, or tick several and they run together.
 
 | Tab | Method | What it does | Extra cost per step |
 |---|---|---|---|

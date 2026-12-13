@@ -12,6 +12,8 @@ sys.path.insert(0, str(WEBUI))
 def detect():
     if (WEBUI / "ldm_patched").is_dir():
         return "reforge"
+    if (WEBUI / "comfy").is_dir() and not (WEBUI / "backend").is_dir():
+        return "reforge"            # reForge with vendored ComfyUI (Gradio 6)
     if (WEBUI / "modules_forge/packages/k_diffusion").is_dir():
         return "neo"
     if (WEBUI / "backend").is_dir():
