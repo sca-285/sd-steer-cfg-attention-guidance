@@ -75,7 +75,7 @@ SPEC = [
 
     F("ag.enabled", "Enable AG", "check", False),
     F("ag.threshold", "AG threshold", "slider", 0.99, 0.9, 1.0, 0.0005),
-    F("ag.start", "AG check from", "slider", 0.0, 0.0, 1.0, 0.01),
+    F("ag.start", "AG check from", "slider", 0.3, 0.0, 1.0, 0.01),
     F("ag.compare", "AG compare", "radio", "Denoised", choices=["Denoised", "Noise"]),
 
     F("tpg.enabled", "Enable TPG", "check", False),

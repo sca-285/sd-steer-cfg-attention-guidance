@@ -124,7 +124,9 @@ def make_cfg_function(s):
             if float(sim.min()) >= float(ag["threshold"]):
                 # this step is already computed with CFG; the next ones skip the negative pass
                 STATE.ag_off_step = STATE.step + 1
-                print(f"[Steer] AG: similarity {float(sim.min()):.4f}, CFG off from step {STATE.ag_off_step + 1}")
+                others = [m.upper() for m in ("fdg", "apg", "chg") if s[m]["enabled"]]
+                print(f"[Steer] AG: similarity {float(sim.min()):.4f}, CFG off from step {STATE.ag_off_step + 1}"
+                      + (f"; {', '.join(others)} {'stop' if len(others) > 1 else 'stops'} with it" if others else ""))
 
         if use_chg and STATE.chg is not None and _in_window(chg_window):
             cond, uncond = chg_predictions(args, cond, uncond, w)

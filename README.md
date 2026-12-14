@@ -36,7 +36,7 @@ git clone https://github.com/sca-285/sd-steer-cfg-attention-guidance.git
 | FDG | low share 0.5 (the paper's SDXL setting) |
 | APG | the defaults (eta 0, norm threshold 15, momentum −0.5); CFG 10–15 on SDXL |
 | CHG | the defaults; regularization 5 on SDXL; **CHG end** 0.4 for speed |
-| AG | threshold 0.99; raise it towards 1 if the image loses prompt adherence |
+| AG | threshold 0.99, check from 0.3; raise either if the image loses prompt adherence |
 | PAG / SEG / TPG | scale 3; SEG blur 10000 (infinite) or 4–64 for a milder effect |
 | NAG | the defaults; sigma end 4 on SDXL |
 | SWG | scale 5; a window about ¾ of the image (768 at 1024), overlap 256 |
@@ -51,6 +51,8 @@ git clone https://github.com/sca-285/sd-steer-cfg-attention-guidance.git
   - **CHG bases** above 0 correct per channel instead of per image: more correction, harder convergence.
 - **AG:**
   - The step on which the similarity crosses the threshold still uses CFG. From the next step on, the negative pass is skipped. The console says from which step.
+  - **AG check from** (default 0.3) is the share of steps before AG may turn CFG off. At high noise the two predictions are alike from the first steps, so checking from 0 turns CFG off after 2–3 steps.
+  - Once CFG is off, FDG, APG, CHG and SAG stop with it. PAG, SEG, TPG, SWG and NAG keep running.
   - **AG compare:** *Denoised* compares the denoised predictions, as ComfyUI-Adaptive-Guidance does. *Noise* compares the noise predictions, as the paper does. Those stay very similar from the first steps, so *Noise* needs a threshold close to 1.
 - **PAG, SEG, TPG:**
   - **Start** / **End** limit them to part of the steps.
