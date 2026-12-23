@@ -76,6 +76,8 @@ git clone https://github.com/sca-285/sd-steer-cfg-attention-guidance.git
 
 **Built-in versions of the same methods:** turn them off while using the same method here. That means Forge's PAG and SAG, and reForge's SAG and APG ("APG is now your CFG").
 
+**Step caches:** Steer marks its own extra model passes (PAG, SEG, SAG, TPG, SWG, CHG) with `transformer_options["speed_cache_bypass"] = True`, only on those passes, so caches such as Speed Cache run them instead of reusing the main pass.
+
 ## PNG info, API and X/Y/Z plot
 
 - Settings are saved in PNG info, for example `Steer: fdg; pag scale=4.5; ag compare=Noise`, and restored when pasted back.

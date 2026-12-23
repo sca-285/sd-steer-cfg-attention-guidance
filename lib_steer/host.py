@@ -69,8 +69,18 @@ def _calc_cond_batch(*args):
     return _reforge_samplers().calc_cond_batch(*args)
 
 
+# Set on the options of Steer's own extra model calls (PAG, SEG, SAG, TPG,
+# SWG, CHG), never on the main cond/uncond pass, so that step caches such as
+# Speed Cache run them instead of answering from the main pass's cache.
+CACHE_BYPASS = "speed_cache_bypass"
+
+
 def run_cond(model, cond, x, sigma, model_options):
-    """The cond prediction (x0) for `cond` at x, sigma, with these model_options."""
+    """The cond prediction (x0) for `cond` at x, sigma, with these model_options.
+
+    Only Steer's extra passes come here: they are marked with CACHE_BYPASS
+    (on a copy of the options) so caches don't serve them the main pass."""
+    model_options = with_transformer_option(model_options, CACHE_BYPASS, True)
     if is_reforge():
         return _calc_cond_batch(model, [cond], x, sigma, model_options)[0]
     from backend.sampling.sampling_function import calc_cond_uncond_batch
