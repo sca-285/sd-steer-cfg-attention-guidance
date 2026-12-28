@@ -15,6 +15,8 @@ Ten guidance methods for **Forge**, **reForge** (both the older `ldm_patched` bu
 | **NAG** | Normalized Attention Guidance | A negative prompt that works at CFG 1 | small |
 | **SWG** | Sliding Window Guidance | Guidance from the model run on smaller windows of the image | 1 pass per window (4 on SDXL defaults) |
 
+<img src="docs/panel.webp" width="560" alt="The Steer panel with FDG and PAG active, on the PAG tab">
+
 ## Install
 
 Extensions → Install from URL, or copy the `sd-webui-steer` folder into `extensions/`. Restart the WebUI. The **Steer (CFG Attention Guidance)** accordion appears in txt2img and img2img.
